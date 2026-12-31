@@ -1,0 +1,6 @@
+// Question: Did the malware create a scheduled task?
+// Result:   Yes. "DocSync Update" on hl-fin-lt07, which runs the malware every hour.
+// ATT&CK:   T1053.005
+DeviceProcessEvents
+| where FileName == "schtasks.exe"
+| project Timestamp, DeviceName, InitiatingProcessFileName, ProcessCommandLine

@@ -21,6 +21,7 @@ Two devices were still talking to the attacker, so the first action is to isolat
 | 08:41 | hl-fin-lt07 | Tom from IT signs in with the admin account `t.okafor-adm` to fix a printer | Background | |
 | 09:06 | Email | A fake invoice is delivered to Priya, Dan and Helen, and blocked for Sam | [05](kql/05-email-scope.kql) | T1566.001 |
 | 09:14 | hl-fin-lt07 | Priya opens a shortcut disguised as a PDF, and PowerShell saves and starts `DocSyncHelper.exe` | [03](kql/03-parent-process.kql), [04](kql/04-initial-access.kql) | T1204.002, T1059.001 |
+| 09:15 | hl-fin-lt07 | The malware sets itself to start again, with a scheduled task and a Run key | [12](kql/12-run-key.kql), [13](kql/13-scheduled-task.kql) | T1053.005, T1547.001 |
 | 09:27 | hl-ops-ws11 | Dan opens the same file, and an ASR rule blocks it | [06](kql/06-who-opened-it.kql), [07](kql/07-asr-events.kql) | T1027 |
 | 09:48 | hl-fin-lt07 | The malware opens LSASS memory. The alert follows at 09:50 | [02](kql/02-lsass-evidence.kql) | T1003.001 |
 | 10:19 | hl-dc01 | Three sign-ins with `t.okafor-adm` fail | [08](kql/08-lateral-movement.kql) | T1078 |
@@ -44,6 +45,14 @@ Screenshots of my own query results.
 
 ![DocSyncHelper.exe started by powershell.exe at 09:14:20](evidence/03-parent-process.png)
 
+**The malware starts again when Priya signs in** ([query 12](kql/12-run-key.kql))
+
+![Five normal Microsoft Edge entries, and one called DocSync on hl-fin-lt07 at 09:15:10](evidence/12-run-key.png)
+
+**It also starts again every hour, through a scheduled task** ([query 13](kql/13-scheduled-task.kql))
+
+![DocSyncHelper.exe creates the task DocSync Update at 09:15:02](evidence/13-scheduled-task.png)
+
 **Two people opened the attachment** ([query 06](kql/06-who-opened-it.kql))
 
 ![PowerShell started by priya.nair at 09:14 and dan.whitlock at 09:27](evidence/06-who-opened-it.png)
@@ -63,6 +72,23 @@ Screenshots of my own query results.
 **Both devices still calling the attacker** ([query 10](kql/10-beaconing.kql))
 
 ![Two devices calling 203.0.113.47, last at 10:50 and 10:53](evidence/10-beaconing.png)
+
+**The detection rule finds both real cases and no normal activity** ([query 11](kql/11-detection-rule.kql))
+
+![The rule returns two rows, priya.nair and dan.whitlock](evidence/11-detection-rule.png)
+
+## Alerts that were not the attack
+
+Two of the 8 alerts were normal IT work. I would close both as "Informational, expected activity".
+
+| Alert | What it really was | How I know | Query |
+| --- | --- | --- | --- |
+| 14 Dec, 15:12: remote command with PsExec | Tom from IT installing label printer software | It came from the IT computer, and it installed `LabelPrinter.msi` | [14](kql/14-it-remote-install.kql) |
+| 15 Dec, 07:07: PowerShell with an encoded command | The company inventory tool, `InventoryAgent.exe` | It runs on all 7 devices at about 07:05 each day, as `system` | [15](kql/15-inventory-tool.kql) |
+
+![t.okafor-adm runs PsExec on hl-it-ws02, and LabelPrinter.msi installs on hl-ops-ws11](evidence/14-it-remote-install.png)
+
+The attacker used the same admin account the next day. The difference is that it came from a Finance laptop, not the IT computer.
 
 ## Who and what was affected
 
@@ -88,7 +114,8 @@ Screenshots of my own query results.
 3. Collect an investigation package from both devices before cleaning anything.
 4. Block the malware file and the attacker's addresses.
 5. Remove the email from every mailbox, and delete saved copies.
-6. Rebuild both devices, and check that backups can be restored.
+6. Rebuild both devices. Deleting only the malware file is not enough, because the Run key and the scheduled task would stay behind.
+7. Check that backups can be restored.
 
 ## What we do not know
 

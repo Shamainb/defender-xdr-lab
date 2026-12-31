@@ -1,0 +1,7 @@
+// Question: Was the PsExec alert on 14 December an attack?
+// Result:   No. IT installed label printer software on hl-ops-ws11 from the IT computer.
+DeviceProcessEvents
+| where Timestamp between (datetime(2026-12-14 15:00) .. datetime(2026-12-14 15:30))
+| where FileName == "PsExec64.exe" or InitiatingProcessFileName == "PSEXESVC.exe"
+| project Timestamp, DeviceName, AccountName, ProcessCommandLine
+| order by Timestamp asc

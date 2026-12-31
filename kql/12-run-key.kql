@@ -1,0 +1,6 @@
+// Question: Did the malware set itself to start when the user signs in?
+// Result:   Yes. One Run key called DocSync on hl-fin-lt07. The other 5 rows are Microsoft Edge.
+// ATT&CK:   T1547.001
+DeviceRegistryEvents
+| project Timestamp, DeviceName, RegistryValueName, RegistryValueData
+| order by Timestamp asc

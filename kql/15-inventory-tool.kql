@@ -1,0 +1,6 @@
+// Question: Was the encoded PowerShell alert at 07:07 an attack?
+// Result:   No. InventoryAgent.exe ran 14 times on 7 devices, at about 07:05 on both days.
+DeviceProcessEvents
+| where FileName == "powershell.exe"
+| where ProcessCommandLine has_any ("-enc", "-EncodedCommand")
+| summarize Runs = count(), Devices = dcount(DeviceName) by InitiatingProcessFileName
