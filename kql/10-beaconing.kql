@@ -1,0 +1,7 @@
+// Question: Is the attacker still connected?
+// Result:   Yes. Both devices were calling 203.0.113.47, last at 10:50 and 10:53.
+// ATT&CK:   T1071.001
+DeviceNetworkEvents
+| where InitiatingProcessFileName == "DocSyncHelper.exe"
+| where RemoteIPType == "Public"
+| summarize Calls = count(), LastCall = max(Timestamp) by DeviceName, RemoteIP

@@ -1,0 +1,8 @@
+// Question: What started DocSyncHelper.exe?
+// Result:   PowerShell started it at 09:14:20, from a folder inside the user profile.
+// ATT&CK:   T1059.001
+DeviceProcessEvents
+| where DeviceName startswith "hl-fin-lt07"
+| where FileName == "DocSyncHelper.exe"
+| project Timestamp, AccountName, InitiatingProcessFileName, FolderPath
+| order by Timestamp asc

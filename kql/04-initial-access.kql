@@ -1,0 +1,8 @@
+// Question: Which files appeared on the laptop just before the malware ran?
+// Result:   Outlook saved a zip, a shortcut disguised as a PDF appeared, then PowerShell saved DocSyncHelper.exe.
+// ATT&CK:   T1566.001, T1204.002
+DeviceFileEvents
+| where DeviceName startswith "hl-fin-lt07"
+| where Timestamp between (datetime(2026-12-15 09:12) .. datetime(2026-12-15 09:15))
+| project Timestamp, FileName, InitiatingProcessFileName
+| order by Timestamp asc

@@ -1,0 +1,6 @@
+// Question: Who else received the email?
+// Result:   Delivered to 3 people (Priya, Dan, Helen) and blocked for 1 (Sam).
+// ATT&CK:   T1566.001
+EmailEvents
+| where Subject has "20871"
+| project Timestamp, SenderFromAddress, RecipientEmailAddress, DeliveryAction

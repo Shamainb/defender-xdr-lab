@@ -1,0 +1,8 @@
+// Question: How can we catch this next time without alerting on the IT inventory tool?
+// Result:   Finds the 2 real cases (Priya and Dan) and ignores the 14 normal runs.
+// ATT&CK:   T1059.001
+DeviceProcessEvents
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where ProcessCommandLine has_any ("-enc", "-EncodedCommand", "hidden")
+| where InitiatingProcessFileName in~ ("explorer.exe", "winword.exe", "excel.exe", "outlook.exe")
+| project Timestamp, DeviceId, ReportId, DeviceName, AccountName, ProcessCommandLine

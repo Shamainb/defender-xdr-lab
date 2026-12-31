@@ -1,0 +1,8 @@
+// Question: Who opened the attachment?
+// Result:   Priya and Dan.
+// ATT&CK:   T1204.002
+DeviceProcessEvents
+| where FileName == "powershell.exe"
+| where InitiatingProcessFileName == "explorer.exe"
+| project Timestamp, DeviceName, AccountName
+| order by Timestamp asc

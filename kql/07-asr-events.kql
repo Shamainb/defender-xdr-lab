@@ -1,0 +1,7 @@
+// Question: Why was Dan safe when Priya was not?
+// Result:   The same rule was in Block mode on Dan's PC and Audit mode on Priya's laptop.
+// ATT&CK:   T1027
+DeviceEvents
+| where ActionType startswith "Asr"
+| project Timestamp, DeviceName, ActionType
+| order by Timestamp asc

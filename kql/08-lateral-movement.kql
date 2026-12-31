@@ -1,0 +1,8 @@
+// Question: Was another account used from Priya's laptop?
+// Result:   t.okafor-adm failed 3 times on hl-dc01, then signed in to hl-file01 at 10:22:02.
+// ATT&CK:   T1021.002, T1078
+DeviceLogonEvents
+| where RemoteDeviceName == "hl-fin-lt07"
+| where AccountName != "priya.nair"
+| project Timestamp, DeviceName, AccountName, ActionType
+| order by Timestamp asc

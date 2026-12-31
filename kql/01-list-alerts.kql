@@ -1,0 +1,5 @@
+// Question: Which alerts fired, and in what order?
+// Result:   8 alerts. The most worrying was "Suspicious access to LSASS memory" (High).
+AlertInfo
+| project Timestamp, Severity, Title
+| order by Timestamp asc

@@ -1,0 +1,75 @@
+# Incident report: Harbourline Logistics, 15 December 2026
+
+This is a simulated incident. All times are UTC.
+
+| Severity | First sign of attack | First real alert | Position at 10:55 |
+| --- | --- | --- | --- |
+| High | 09:06, fake invoice email | 09:16 | Attacker still connected |
+
+## Summary
+
+An attacker sent a fake invoice by email. Priya in Finance opened it, and it secretly installed malware on Priya's laptop. A security rule saw the attack, but it was set to record only, so it did not stop it.
+
+The malware then looked in the part of Windows that holds password secrets. Soon after, an IT admin account was used from the same laptop to enter the file server. There the attacker created a hidden administrator account, packed up the Finance folder and probably sent it out.
+
+Two devices were still talking to the attacker, so the first action is to isolate both.
+
+## Timeline
+
+| Time | Device | What happened | Query | ATT&CK |
+| --- | --- | --- | --- | --- |
+| 08:41 | hl-fin-lt07 | Tom from IT signs in with the admin account `t.okafor-adm` to fix a printer | Background | |
+| 09:06 | Email | A fake invoice is delivered to Priya, Dan and Helen, and blocked for Sam | [05](kql/05-email-scope.kql) | T1566.001 |
+| 09:14 | hl-fin-lt07 | Priya opens a shortcut disguised as a PDF, and PowerShell saves and starts `DocSyncHelper.exe` | [03](kql/03-parent-process.kql), [04](kql/04-initial-access.kql) | T1204.002, T1059.001 |
+| 09:27 | hl-ops-ws11 | Dan opens the same file, and an ASR rule blocks it | [06](kql/06-who-opened-it.kql), [07](kql/07-asr-events.kql) | T1027 |
+| 09:48 | hl-fin-lt07 | The malware opens LSASS memory. The alert follows at 09:50 | [02](kql/02-lsass-evidence.kql) | T1003.001 |
+| 10:19 | hl-dc01 | Three sign-ins with `t.okafor-adm` fail | [08](kql/08-lateral-movement.kql) | T1078 |
+| 10:22 | hl-file01 | The same account signs in successfully | [08](kql/08-lateral-movement.kql) | T1021.002 |
+| 10:26 | hl-file01 | The attacker tries to turn off Defender, and it is blocked | [09](kql/09-file-server-commands.kql) | T1562.001 |
+| 10:28 | hl-file01 | The attacker creates `svc_backup2` and makes it an administrator. No alert fires | [09](kql/09-file-server-commands.kql) | T1136.001 |
+| 10:33 | hl-file01 | The attacker starts packing the Finance folder into one file | [09](kql/09-file-server-commands.kql) | T1560.001 |
+| 10:41 | hl-file01 | `curl` is run to upload that file | [09](kql/09-file-server-commands.kql) | T1048 |
+| 10:52 | hl-file01 | A command is run to delete the Windows backup copies | [09](kql/09-file-server-commands.kql) | T1490 |
+| 10:53 | hl-file01 | Last call to the attacker at `203.0.113.47` | [10](kql/10-beaconing.kql) | T1071.001 |
+
+## Who and what was affected
+
+| Name | How it was affected | Action |
+| --- | --- | --- |
+| hl-fin-lt07 | Infected | Isolate, save evidence, rebuild |
+| hl-file01 | Controlled by the attacker | Isolate, save evidence, rebuild |
+| `priya.nair` | Malware ran under this account | Disable, reset password, sign out everywhere |
+| `t.okafor-adm` | Used by the attacker | Disable, reset password, sign out everywhere |
+| `svc_backup2` | Created by the attacker | Disable, then delete after saving evidence |
+| hl-ops-ws11 | Attack blocked | Delete the attachment and check the device |
+| hl-hr-lt03 | Attachment saved, no sign it was opened | Delete the attachment |
+
+## Root cause
+
+1. **The ASR rule was in Audit mode for Finance.** It had been changed after it broke a spreadsheet. Audit mode records a threat and lets it run.
+2. **An admin account was used on an ordinary laptop.** This can leave password secrets in memory, where malware can take them.
+
+## Response, in order
+
+1. Isolate hl-fin-lt07 and hl-file01, because both are still talking to the attacker.
+2. Disable `t.okafor-adm`, `priya.nair` and `svc_backup2`.
+3. Collect an investigation package from both devices before cleaning anything.
+4. Block the malware file and the attacker's addresses.
+5. Remove the email from every mailbox, and delete saved copies.
+6. Rebuild both devices, and check that backups can be restored.
+
+## What we do not know
+
+- **Whether the data left.** The logs show the archive, the upload command and a connection, but not how much was sent. Firewall logs would help.
+- **Exactly how the admin password was taken.** The timing strongly suggests LSASS, but no log shows the password being copied.
+- **Whether hl-dc01 is safe.** We saw only failed sign-ins from Priya's laptop. That is no evidence of access, which is not the same as proof that it is safe.
+
+## Recommendations
+
+| Recommendation | What it would have stopped | Priority |
+| --- | --- | --- |
+| Set the ASR rule to Block for Finance, with a narrow exception for the spreadsheet | The malware running at all | High |
+| Do not use admin accounts on staff laptops | The move to the file server | High |
+| Alert when a new local administrator is created | The hidden account going unnoticed | High |
+| Turn on [the detection rule](kql/11-detection-rule.kql) | Slow discovery of the hidden script | Medium |
+| Train staff to check sender addresses and file endings | The first click | Medium |

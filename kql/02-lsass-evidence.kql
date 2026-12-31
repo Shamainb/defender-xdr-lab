@@ -1,0 +1,6 @@
+// Question: Which computer, user and program were behind the LSASS alert?
+// Result:   hl-fin-lt07, priya.nair, DocSyncHelper.exe.
+// ATT&CK:   T1003.001
+AlertEvidence
+| where Title has "LSASS"
+| project Timestamp, EntityType, DeviceName, AccountName, FileName
