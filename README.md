@@ -20,6 +20,9 @@ flowchart LR
 ## Key findings
 
 - **The root cause was a setting.** The same attack surface reduction (ASR) rule was in Block mode on one PC and Audit mode on another. It stopped the attack on the first and only recorded it on the second.
+
+  ![The same ASR rule: Audited on one device, Blocked on the other](evidence/07-asr-events.png)
+
 - **The most hidden clue had no alert.** The attacker created an administrator account called `svc_backup2`. Resetting the stolen password alone would have left them a way back in.
 - **The attack was still live.** Both infected devices were calling the attacker within the last five minutes, so the first action was to isolate them.
 

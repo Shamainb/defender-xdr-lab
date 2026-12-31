@@ -44,13 +44,21 @@ Screenshots of my own query results.
 
 ![DocSyncHelper.exe started by powershell.exe at 09:14:20](evidence/03-parent-process.png)
 
-**The admin account signs in to the file server** ([query 08](kql/08-lateral-movement.kql))
+**Two people opened the attachment** ([query 06](kql/06-who-opened-it.kql))
 
-![t.okafor-adm signs in to hl-file01 at 10:22:02](evidence/08-lateral-movement.png)
+![PowerShell started by priya.nair at 09:14 and dan.whitlock at 09:27](evidence/06-who-opened-it.png)
 
-**The hidden administrator account** ([query 09](kql/09-file-server-commands.kql))
+**The root cause: the same rule only recorded the attack on one device, and blocked it on the other** ([query 07](kql/07-asr-events.kql))
 
-![Two commands create svc_backup2 and make it an administrator](evidence/09-hidden-admin-account.png)
+![AsrObfuscatedScriptAudited on hl-fin-lt07 and AsrObfuscatedScriptBlocked on hl-ops-ws11](evidence/07-asr-events.png)
+
+**The admin account fails on the domain controller, then signs in to the file server** ([query 08](kql/08-lateral-movement.kql))
+
+![t.okafor-adm fails three times on hl-dc01, then signs in to hl-file01 at 10:22:02](evidence/08-lateral-movement.png)
+
+**What the attacker ran on the file server, including the hidden administrator account** ([query 09](kql/09-file-server-commands.kql))
+
+![Seven commands on hl-file01, from the malware starting to the backup copies being deleted](evidence/09-file-server-commands.png)
 
 **Both devices still calling the attacker** ([query 10](kql/10-beaconing.kql))
 
