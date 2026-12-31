@@ -32,6 +32,30 @@ Two devices were still talking to the attacker, so the first action is to isolat
 | 10:52 | hl-file01 | A command is run to delete the Windows backup copies | [09](kql/09-file-server-commands.kql) | T1490 |
 | 10:53 | hl-file01 | Last call to the attacker at `203.0.113.47` | [10](kql/10-beaconing.kql) | T1071.001 |
 
+## Evidence
+
+Screenshots of my own query results.
+
+**The program behind the LSASS alert** ([query 02](kql/02-lsass-evidence.kql))
+
+![DocSyncHelper.exe on hl-fin-lt07 at 09:50](evidence/02-lsass-evidence.png)
+
+**PowerShell started the malware from the user's own folder** ([query 03](kql/03-parent-process.kql))
+
+![DocSyncHelper.exe started by powershell.exe at 09:14:20](evidence/03-parent-process.png)
+
+**The admin account signs in to the file server** ([query 08](kql/08-lateral-movement.kql))
+
+![t.okafor-adm signs in to hl-file01 at 10:22:02](evidence/08-lateral-movement.png)
+
+**The hidden administrator account** ([query 09](kql/09-file-server-commands.kql))
+
+![Two commands create svc_backup2 and make it an administrator](evidence/09-hidden-admin-account.png)
+
+**Both devices still calling the attacker** ([query 10](kql/10-beaconing.kql))
+
+![Two devices calling 203.0.113.47, last at 10:50 and 10:53](evidence/10-beaconing.png)
+
 ## Who and what was affected
 
 | Name | How it was affected | Action |
